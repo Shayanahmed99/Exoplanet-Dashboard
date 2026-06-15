@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kepler Exoplanet Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-title">
+        <span class="header-eyebrow">NASA Kepler Mission · KOI Dataset</span>
+        <h1>Exoplanet Explorer</h1>
+        <p class="header-sub">9,000+ objects of interest. Filter, zoom, and discover patterns in planetary data.</p>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill"><span class="stat-num" id="stat-total">—</span><span class="stat-label">Total KOIs</span></div>
+        <div class="stat-pill confirmed"><span class="stat-num" id="stat-confirmed">—</span><span class="stat-label">Confirmed</span></div>
+        <div class="stat-pill candidate"><span class="stat-num" id="stat-candidate">—</span><span class="stat-label">Candidates</span></div>
+        <div class="stat-pill false"><span class="stat-num" id="stat-false">—</span><span class="stat-label">False Positives</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="filter-bar">
+    <div class="filter-bar-inner">
+      <span class="filter-label">FILTER BY</span>
+      <div class="filter-group">
+        <label for="filter-disposition">Disposition</label>
+        <select id="filter-disposition">
+          <option value="ALL">All</option>
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="CANDIDATE">Candidate</option>
+          <option value="FALSE POSITIVE">False Positive</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-score-min">Min KOI Score</label>
+        <input type="range" id="filter-score-min" min="0" max="1" step="0.01" value="0"/>
+        <span class="range-val" id="score-val">0.00</span>
+      </div>
+      <div class="filter-group">
+        <label for="filter-radius-max">Max Radius (R⊕)</label>
+        <input type="range" id="filter-radius-max" min="0" max="100" step="1" value="100"/>
+        <span class="range-val" id="radius-val">100</span>
+      </div>
+      <div class="filter-group">
+        <label for="filter-period-max">Max Period (days)</label>
+        <input type="range" id="filter-period-max" min="1" max="1000" step="1" value="1000"/>
+        <span class="range-val" id="period-val">1000</span>
+      </div>
+      <button id="btn-reset" class="reset-btn">Reset</button>
+    </div>
+    <!-- Live summary of active filters -->
+    <div class="filter-summary-bar">
+      <span id="filter-summary">Showing all objects</span>
+    </div>
+  </section>
+
+  <!-- Hero insight cards — updated dynamically with filtered data -->
+  <section class="hero-cards">
+    <div class="hero-card">
+      <span class="hero-label">Objects in View</span>
+      <span class="hero-value" id="hero-count">—</span>
+    </div>
+    <div class="hero-card confirmed-card">
+      <span class="hero-label">Largest Confirmed Planet</span>
+      <span class="hero-value" id="hero-largest">—</span>
+      <span class="hero-sub" id="hero-largest-name"></span>
+    </div>
+    <div class="hero-card candidate-card">
+      <span class="hero-label">Hottest Candidate</span>
+      <span class="hero-value" id="hero-hottest">—</span>
+      <span class="hero-sub" id="hero-hottest-name"></span>
+    </div>
+    <div class="hero-card">
+      <span class="hero-label">Most Earth-like Temp (≈300K)</span>
+      <span class="hero-value" id="hero-earthlike">—</span>
+      <span class="hero-sub" id="hero-earthlike-name"></span>
+    </div>
+  </section>
+
+  <main>
+
+    <!-- SECTION 1: OVERVIEW -->
+    <div class="section-header">
+      <span class="section-title">Overview</span>
+      <span class="section-desc">High-level breakdown of the dataset and score confidence distribution</span>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card" id="card-donut">
+        <div class="card-header">
+          <h2>Disposition Breakdown</h2>
+          <span class="card-hint">Click slice to filter</span>
+        </div>
+        <div class="chart-area" id="chart-donut"></div>
+      </div>
+      <div class="chart-card span-2" id="card-barchart">
+        <div class="card-header">
+          <h2>KOIs by Orbital Period Bucket</h2>
+          <span class="card-hint">Click bar to cap period filter</span>
+        </div>
+        <div class="chart-area" id="chart-barchart"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: PLANETARY PROPERTIES -->
+    <div class="section-header">
+      <span class="section-title">Planetary Properties</span>
+      <span class="section-desc">Size, temperature, and orbital characteristics of detected planets</span>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card span-2" id="card-scatter">
+        <div class="card-header">
+          <h2>Planet Radius vs Orbital Period</h2>
+          <span class="card-hint">Zoom · Pan · Hover for details</span>
+        </div>
+        <div class="chart-area" id="chart-scatter"></div>
+      </div>
+      <div class="chart-card" id="card-histogram">
+        <div class="card-header">
+          <h2>KOI Score Distribution</h2>
+          <span class="card-hint">Brush to narrow score filter</span>
+        </div>
+        <div class="chart-area" id="chart-histogram"></div>
+      </div>
+      <div class="chart-card" id="card-bubble">
+        <div class="card-header">
+          <h2>Radius vs Equilibrium Temperature</h2>
+          <span class="card-hint">Bubble size = orbital period</span>
+        </div>
+        <div class="chart-area" id="chart-bubble"></div>
+      </div>
+      <div class="chart-card" id="card-boxplot">
+        <div class="card-header">
+          <h2>Planet Radius by Disposition</h2>
+          <span class="card-hint">Hover for quartile details</span>
+        </div>
+        <div class="chart-area" id="chart-boxplot"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: STELLAR & POSITIONAL -->
+    <div class="section-header">
+      <span class="section-title">Stellar & Positional</span>
+      <span class="section-desc">Host star properties and sky position of Kepler objects</span>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card span-2" id="card-skymap">
+        <div class="card-header">
+          <h2>Kepler Field Sky Map</h2>
+          <span class="card-hint">RA vs Dec · Zoom to explore · Color = disposition</span>
+        </div>
+        <div class="chart-area" id="chart-skymap"></div>
+      </div>
+      <div class="chart-card" id="card-stellar">
+        <div class="card-header">
+          <h2>Stellar Temperature Distribution</h2>
+          <span class="card-hint">Area curve by disposition · Hover for counts</span>
+        </div>
+        <div class="chart-area" id="chart-stellar"></div>
+      </div>
+      <div class="chart-card span-3" id="card-heatmap">
+        <div class="card-header">
+          <h2>Feature Correlation Heatmap</h2>
+          <span class="card-hint">Hover cell for Pearson r value</span>
+        </div>
+        <div class="chart-area" id="chart-heatmap"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="tooltip" class="tooltip" style="display:none;"></div>
+
+  <footer>
+    <p>Data: <a href="https://exoplanetarchive.ipac.caltech.edu" target="_blank">NASA Exoplanet Archive</a> · Kepler Objects of Interest · DSC327 Lab Terminal 2026</p>
+  </footer>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/filters.js"></script>
+
+</body>
+</html>
