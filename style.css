@@ -12,7 +12,7 @@
 
   --text-primary:   #e8f0f8;
   --text-secondary: #7a9ab8;
-  --text-muted:     #3d5a78;
+  --text-muted:     #6b8fad;
 
   --accent:      #4da6ff;
   --accent-glow: rgba(77, 166, 255, 0.15);
@@ -388,7 +388,7 @@ header h1 {
 
 /* ── D3 SHARED STYLES ── */
 .axis text {
-  fill: var(--text-muted);
+  fill: #7a9ab8;
   font-family: var(--font-body);
   font-size: 11px;
 }
