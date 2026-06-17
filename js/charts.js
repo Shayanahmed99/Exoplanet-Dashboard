@@ -1,7 +1,7 @@
 const PALETTE = {
   textPrimary:   "#e8f0f8",
-  textSecondary: "#7a9ab8",
-  textMuted:     "#3d5a78",
+  textSecondary: "#a8c4d8",
+  textMuted:     "#a8c4d8",
   accent:        "#4da6ff",
   border:        "#1c2d45",
   borderBright:  "#2a4060",
@@ -71,7 +71,7 @@ function emptyState(containerId, height) {
   base.svg.append("text")
     .attr("x", base.width / 2).attr("y", height / 2)
     .attr("text-anchor", "middle").attr("dy", "0.32em")
-    .attr("fill", PALETTE.textMuted)
+    .attr("fill", PALETTE.textSecondary)
     .style("font-family", "'Space Mono', monospace")
     .style("font-size", "12px").style("letter-spacing", "0.1em")
     .text("NO DATA FOR CURRENT FILTERS");
@@ -406,14 +406,14 @@ function drawHeatmap() {
 
   g.selectAll("text.xl").data(cols).join("text").attr("class", "xl")
     .attr("x", (d,i) => xb(i) + xb.bandwidth()/2).attr("y", innerH + 12)
-    .attr("text-anchor", "end").attr("fill", PALETTE.textMuted).style("font-size", "9px")
+    .attr("text-anchor", "end").attr("fill", PALETTE.textSecondary).style("font-size", "9px")
     .attr("transform", (d,i) => `rotate(-45,${xb(i)+xb.bandwidth()/2},${innerH+12})`)
     .text(d => labels[d]);
 
   g.selectAll("text.yl").data(cols).join("text").attr("class", "yl")
     .attr("x", -6).attr("y", (d,i) => yb(i) + yb.bandwidth()/2)
     .attr("text-anchor", "end").attr("dy", "0.32em")
-    .attr("fill", PALETTE.textMuted).style("font-size", "9px").text(d => labels[d]);
+    .attr("fill", PALETTE.textSecondary).style("font-size", "9px").text(d => labels[d]);
 }
 
 // ── CHART 6 — Donut: Disposition Breakdown ───────────────────────────────────
@@ -435,7 +435,7 @@ function drawDonut() {
 
   const pie  = d3.pie().sort(null).value(d => d.value);
   const arc  = d3.arc().innerRadius(radius*0.58).outerRadius(radius);
-  const arcH = d3.arc().innerRadius(radius*0.58).outerRadius(radius*1.05); // hover state
+  const arcH = d3.arc().innerRadius(radius*0.58).outerRadius(radius*1.05);
   const total = d3.sum(data, d => d.value);
 
   g.selectAll("path").data(pie(data)).join("path")
@@ -449,7 +449,7 @@ function drawDonut() {
       window.showTooltip(event, `
         <strong>${d.data.key}</strong>
         ${d.data.value} KOIs (${(100*d.data.value/total).toFixed(1)}%)<br>
-        <span style="color:${PALETTE.textMuted}">click to filter</span>`);
+        <span style="color:${PALETTE.textSecondary}">click to filter</span>`);
     })
     .on("mousemove", (event) => window.showTooltip(event, tooltip.innerHTML))
     .on("mouseout", function() {
@@ -463,7 +463,7 @@ function drawDonut() {
     .style("font-family", "'Space Mono', monospace").style("font-size", "22px").style("font-weight", 700)
     .text(total.toLocaleString());
   g.append("text").attr("text-anchor", "middle").attr("dy", "1.4em")
-    .attr("fill", PALETTE.textMuted).style("font-size", "10px").style("letter-spacing", "0.1em")
+    .attr("fill", PALETTE.textSecondary).style("font-size", "10px").style("letter-spacing", "0.1em")
     .text("TOTAL KOIs");
 }
 
@@ -507,7 +507,7 @@ function drawBarChart() {
       window.showTooltip(event, `
         <strong>${d.label} days</strong>
         ${d.count} KOIs<br>
-        <span style="color:${PALETTE.textMuted}">click to cap period</span>`);
+        <span style="color:${PALETTE.textSecondary}">click to cap period</span>`);
     })
     .on("mousemove", (event) => window.showTooltip(event, tooltip.innerHTML))
     .on("mouseout", function() { d3.select(this).attr("fill-opacity", 0.75); window.hideTooltip(); })
@@ -560,7 +560,6 @@ function drawBoxPlot() {
     .on("mousemove", (event) => window.showTooltip(event, tooltip.innerHTML))
     .on("mouseout", window.hideTooltip);
 
-  // Whisker line + caps.
   box.append("line").attr("x1",bw/2).attr("x2",bw/2)
     .attr("y1",d=>y(d.lo)).attr("y2",d=>y(d.hi))
     .attr("stroke",d=>COLOR[d.key]).attr("stroke-width",1.5);
@@ -569,7 +568,6 @@ function drawBoxPlot() {
   box.append("line").attr("x1",bw*0.3).attr("x2",bw*0.7)
     .attr("y1",d=>y(d.hi)).attr("y2",d=>y(d.hi)).attr("stroke",d=>COLOR[d.key]);
 
-  // IQR box — transition height.
   box.append("rect").attr("x",0).attr("width",bw)
     .attr("y",d=>y(d.q3)).attr("height",0)
     .attr("fill",d=>COLOR[d.key]).attr("fill-opacity",0.25)
@@ -577,7 +575,6 @@ function drawBoxPlot() {
     .transition().duration(TRANSITION_MS)
     .attr("height",d=>Math.max(1, y(d.q1)-y(d.q3)));
 
-  // Median line.
   box.append("line").attr("x1",0).attr("x2",bw)
     .attr("y1",d=>y(d.q2)).attr("y2",d=>y(d.q2))
     .attr("stroke",d=>COLOR[d.key]).attr("stroke-width",2.5);
@@ -616,7 +613,6 @@ function drawStellar() {
   const area = d3.area().curve(d3.curveBasis)
     .x(d => x(d.mid)).y0(innerH).y1(d => y(d.c));
 
-  // Draw areas with opacity transition.
   series.forEach(s => {
     g.append("path").datum(s.bins)
       .attr("fill", COLOR[s.key]).attr("fill-opacity", 0)
@@ -627,7 +623,6 @@ function drawStellar() {
 
   drawLegend(svg, width, DISPOSITIONS.map(k => ({ label:k, color:COLOR[k] })));
 
-  // Vertical hover guide + tooltip with per-disposition counts.
   const guide = g.append("line").attr("y1",0).attr("y2",innerH)
     .attr("stroke",PALETTE.borderBright).attr("stroke-dasharray","3,3").style("display","none");
 
